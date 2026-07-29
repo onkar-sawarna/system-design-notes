@@ -2,54 +2,55 @@
 
 [Video](https://www.youtube.com/watch?v=la2q1vFA5q0) · Arpit Bhayani
 
-## Recall in 10 sec
+## Remember this
 
-> Each service **owns its DB** → autonomy + right DB for the job. Wins: **loose coupling, pick DB, scale alone, small blast radius, compliance**. Costs: **distributed txns, brokers, more infra**. Opposite of shared-DB (video 3).
+> Each service has **its own DB**. Others talk via **API / events**, not tables.  
+> Wins: **L-P-S-B-C**. Costs: **T-B-I**.  
+> Opposite of shared DB (video 3).
 
-## What it is
+## What it means
 
-Every microservice has **its own database**. Other services talk via **API / events** — never by poking its tables.
+Payment service → Payment DB.  
+Profile service → Profile DB.  
+No reaching into someone else’s tables.
 
-## Why it matters (social network example)
+## Why it helps (social network)
 
-One shared SQL DB can’t fit every workload well:
+Different jobs need different stores:
 
-| Service | Fit |
-|---------|-----|
-| Chat | Partitioned NoSQL (Cassandra-like) |
-| Auth | Relational + replicas (MySQL-like) |
-| Profile | Schemaless doc DB (Mongo-like) |
-| Analytics | Columnar warehouse (Redshift-like) |
-| Videos | Blob store (S3-like) |
+| Job | Good fit |
+|-----|----------|
+| Chat | Fast NoSQL |
+| Auth | Normal SQL |
+| Profile | Flexible document DB |
+| Analytics | Warehouse |
+| Videos | File/blob store (S3-like) |
 
-→ polyglot persistence becomes natural.
+## Wins — L-P-S-B-C
 
-## Advantages — remember **L-P-S-B-C**
+| | Meaning |
+|---|---------|
+| **L**oose | Must use APIs → less coupling |
+| **P**ick DB | Best tool for each job |
+| **S**cale alone | Scale only the busy service |
+| **B**last radius | One DB down ≠ whole product down |
+| **C**ompliance | Change rules on one data set |
 
-| | Win |
-|---|-----|
-| **L**oose coupling | Can’t touch others’ DBs → must use APIs |
-| **P**ick the right DB | Graph for relations, SQL for auth, etc. |
-| **S**cale independently | Vertical / horizontal / replicas / shards per service |
-| **B**last radius small | Profile DB down ≠ payments stuck |
-| **C**ompliance scoped | Change rules on a slice of data, not everything |
+## Costs — T-B-I
 
-## Downsides — remember **T-B-I**
+1. **T**ransactions across services are hard  
+2. **B**rokers/queues needed to share updates  
+3. **I**nfra grows — many DBs to run  
 
-1. **T**ransactions across services → distributed / expensive / complex  
-2. **B**rokers needed to push updates (events/queues) → more moving parts  
-3. **I**nfra bloat → many DBs to run, tune, and staff expertise for  
-
-## Vs shared DB (video 3)
+## Vs shared DB
 
 | Shared DB | DB per service |
 |-----------|----------------|
-| Fast to ship | True autonomy |
-| Tight coupling | API/event coupling |
-| One DB to run | Many DBs + brokers |
-| Easy cross-service joins | No cheap joins — compose via APIs/events |
+| Fast to build | True ownership |
+| Teams get stuck together | Talk via API/events |
+| One DB to manage | More DBs + queues |
 
-## Rule of thumb
+## Bottom line
 
-Want autonomy + performance per domain → **DB per service**.  
-Want speed on a lean team / stable schema → shared DB can still win short-term.
+Want freedom and speed per domain → **DB per service**.  
+Want ship-fast on a small team → shared DB can be fine for a while.

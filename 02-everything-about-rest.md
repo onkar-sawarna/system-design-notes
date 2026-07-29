@@ -2,41 +2,37 @@
 
 [Video](https://www.youtube.com/watch?v=uFGJVQvR59A) · Arpit Bhayani
 
-## Recall in 10 sec
+## Remember this
 
-> REST = **resource + action + representation**. HTTP is just the popular transport (verb = action, URL = resource). Loved for **tooling**; hated for **boilerplate + fat JSON**.
+> REST = **thing + action + response format**.  
+> HTTP is just the common way to do it (`GET /students/1`).  
+> We love it for **tools**. We hate it for **extra work + big JSON**.
 
-## What REST is (and isn’t)
+## What REST is
 
-- **Is:** a style for how client asks / server answers  
-- **Isn’t:** a protocol, and isn’t “any HTTP endpoint”  
+- A **style** of talking between client and server  
+- **Not** a protocol by itself  
+- **Not** “any HTTP URL”
 
-**Resource** = anything you act on (student, order, book)  
+**Thing (resource)** = student, order, book…  
 **Action** = get / create / update / delete  
-**Representation** = how data is sent (JSON/XML/…) — storage format is separate  
+**Response format** = JSON / XML / … (how data is sent; storage can be different)
 
-## Why REST + HTTP stick together
+## Why REST + HTTP work well
 
-| REST idea | HTTP maps to |
-|-----------|--------------|
-| Resource | URL → `/students/1` |
-| Action | Verb → `GET` / `POST` / `PUT` / `DELETE` |
+| REST idea | In HTTP |
+|-----------|---------|
+| The thing | URL → `/students/1` |
+| The action | Verb → `GET`, `POST`, `PUT`, `DELETE` |
 
-`GET /students/1` = “read student 1”
+Example: `GET /students/1` = “give me student 1”
 
-**Why everyone uses it:** free ecosystem — cURL, Postman, caches, LBs, TLS, tracing. Browsers already speak this.
+**Why everyone uses it:** free tools — cURL, Postman, caches, load balancers, HTTPS.
 
-## Downsides (remember: D-V-R)
+## Problems (remember DVR)
 
-1. **D**uplicate work — every client does serde + retries  
-2. **V**erbose — JSON is fat  
-3. **R**igid — hard to change transport; some stacks weak on PUT/DELETE  
+1. **D**uplicate work — every client does encode/decode + retries  
+2. **V**erbose — JSON is big  
+3. **R**igid — hard to change how we send data  
 
-→ Public/browser APIs often stay REST; internal service-to-service often moves to **RPC/gRPC**.
-
-## One picture (only if stuck)
-
-```
-  Client  --(action on resource)-->  Server
-  Client  <--(representation)------  Server
-```
+So: browser/public APIs often stay REST; inside the company, many move to **RPC/gRPC**.

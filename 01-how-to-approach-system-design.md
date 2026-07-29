@@ -2,44 +2,43 @@
 
 [Video](https://www.youtube.com/watch?v=1r9bPisYaOQ) · Arpit Bhayani
 
-## Recall in 10 sec
+## Remember this
 
-> **Need → design.** Pick **Spiral** (know the core) or **MVP** (fix what breaks). Always **FCC**: Fence, Clarify, Challenge.
+> Start from the **business need**.  
+> Know the core? → **Spiral**. Unsure? → **MVP** (fix what breaks next).  
+> Always: **Fence**, **Ask**, **Challenge** (FAC).
 
-## What it is
+## What is system design?
 
-System design = turn business/customer needs into something real (app, service, library, hardware).
+Turn a customer/business problem into a real system (app, service, library, even hardware).
 
-**3 levels** (interview: pick one, go deep):
-1. High-level — boxes & arrows  
-2. Logical — algorithms / data  
-3. Physical — machines / capacity / backups  
+**3 layers** (in an interview, pick one and go deep):
+1. Big picture — services and how they talk  
+2. Logic — algorithms and data  
+3. Hardware — machines, capacity, backups  
 
-## Two approaches
+## Two ways to design
 
-| | **Spiral** | **Incremental MVP** |
-|---|------------|---------------------|
-| Start | Trusted **core** (DB/queue/…) | Tiny **Day-0** (1 API + 1 DB) |
-| Grow | Rings outward | Fix next bottleneck |
-| When | You know the domain | Scale path unclear |
-| Vibe | Confident expansion | Startup evolution |
+| | Spiral | MVP |
+|---|--------|-----|
+| Start | One strong core (DB / queue / …) | Tiny Day-0 (1 API + 1 DB) |
+| Grow | Add rings around it | Fix the next bottleneck |
+| When | You know this problem | You don’t know the scale path yet |
 
-**Spiral example:** payments DB → payment + gateway services → retries  
-**MVP example:** 1 box → +LB → +replicas → +queue → split/shard  
+**Spiral example:** payments DB → payment services → retries  
+**MVP example:** 1 box → add LB → add replicas → add queue → split later  
 
-Confident core? → Spiral. Unsure? → MVP. Both = divide & conquer.
+## Always do FAC
 
-## Always do FCC
+1. **Fence** — don’t design forever; set what is out of scope  
+2. **Ask** — scale, speed, must-haves  
+3. **Challenge** — why this DB? why sync? why this protocol?  
 
-1. **Fence** — infinite features, finite time; set non-goals  
-2. **Clarify** — scale, SLA, consistency, must-haves  
-3. **Challenge** — why HTTP? why sync? why this DB?  
+## Interview steps
 
-## Interview cheat sheet
+1. Say the problem in your words  
+2. Fence + ask questions  
+3. Draw simple design, then grow it  
+4. Say tradeoffs out loud  
 
-1. Restate business problem  
-2. Fence + clarify  
-3. Sketch core or Day-0 → evolve with tradeoffs  
-4. Challenge 1–2 assumptions out loud  
-
-**Don’t:** Kafka/Redis on day one with no bottleneck story.
+**Don’t:** jump to Kafka/Redis with no reason.
