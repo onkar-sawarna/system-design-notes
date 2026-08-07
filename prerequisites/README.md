@@ -20,9 +20,9 @@ Notes from [Arpit's System Design Masterclass — Pre-requisites](https://www.yo
 | 12 | [Introduction to RPC](https://www.youtube.com/watch?v=eRndYq8iTio) | pending |
 | 13 | [Orchestration vs Choreography](https://www.youtube.com/watch?v=HiwOx-W1TIA) | pending |
 | 14 | [Sync vs Async between Microservices](https://www.youtube.com/watch?v=ewUw0sUxHI4) | [14](./14-sync-async-microservices.md) |
-| 15 | [Database Sharding and Partitioning](https://www.youtube.com/watch?v=wXvljefXyEo) | pending |
+| 15 | [Database Sharding and Partitioning](https://www.youtube.com/watch?v=wXvljefXyEo) | [15](./15-sharding-partitioning.md) |
 | 16 | [Write-ahead logging (WAL)](https://www.youtube.com/watch?v=wI4hKwl1Cn4) | pending |
-| 17 | [How indexes make reads faster](https://www.youtube.com/watch?v=3G293is403I) | pending |
+| 17 | [How indexes make reads faster](https://www.youtube.com/watch?v=3G293is403I) | [17](./17-indexes-faster-reads.md) |
 | 18 | [Handling timeouts in microservices](https://www.youtube.com/watch?v=Hxja4crycBg) | pending |
 | 19 | [Read Uncommitted Isolation Level](https://www.youtube.com/watch?v=AiPGbVjl3JY) | pending |
 | 20 | [Proxy, Forward Proxy, Reverse Proxy](https://www.youtube.com/watch?v=HrG0MHkSsCA) | pending |
