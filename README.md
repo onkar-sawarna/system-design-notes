@@ -1,24 +1,30 @@
 # System Design Notes
 
-Short, simple notes from Arpit Bhayani (Asli Engineering).
+Short notes from Arpit Bhayani (Asli Engineering) plus primary docs (Redis, AWS, MySQL, …).
 
-**Style:** everyday English · “Remember this” hook · easy to recall.
+**How to read a note:** “Remember this” is the 10-second summary. **What this is about** explains the topic if you’re new to it. The rest is detail + examples. **Bottom line** is the takeaway.
 
 ```
 system-design-notes/
 ├── prerequisites/   ← System Design Masterclass pre-reqs
 ├── concurrency/     ← Concurrency in Depth
 ├── databases/       ← DB types & internals
-└── case-studies/    ← real-world designs (CDN, …)
+├── distributed/     ← failure detection, cluster plumbing
+├── auth/            ← tokens, sessions, identity
+├── case-studies/    ← real-world designs (CDN, Postgres, …)
+└── networking/      ← DNS, internet plumbing
 ```
 
 ## Folders
 
 | Folder | Focus | Notes |
 |--------|--------|--------|
-| [prerequisites/](./prerequisites/) | [Pre-requisites playlist](https://www.youtube.com/playlist?list=PLsdq-3Z1EPT36NJXTutvKcreetuHCr9a-) | sync/async + earlier vids |
-| [concurrency/](./concurrency/) | [Concurrency in Depth](https://www.youtube.com/playlist?list=PLsdq-3Z1EPT3VjDhjMb5yBsgn0wn2-fjp) | mutex, … |
-| [databases/](./databases/) | DB datatypes & internals | datetime, CHAR/VARCHAR/TEXT, … |
-| [case-studies/](./case-studies/) | Production systems | Giphy CDN, … |
+| [prerequisites/](./prerequisites/) | [Pre-requisites playlist](https://www.youtube.com/playlist?list=PLsdq-3Z1EPT36NJXTutvKcreetuHCr9a-) | sync/async, indexes, sharding, … |
+| [concurrency/](./concurrency/) | [Concurrency in Depth](https://www.youtube.com/playlist?list=PLsdq-3Z1EPT3VjDhjMb5yBsgn0wn2-fjp) | mutex, blocking queues, … |
+| [databases/](./databases/) | DB datatypes & internals | datetime, CHAR/TEXT, indexes, Redis, DynamoDB, MySQL txn, … |
+| [distributed/](./distributed/) | Failure detection & coordination | heartbeats, Prometheus, … |
+| [auth/](./auth/) | Tokens & identity | JWT, Gravatar, … |
+| [case-studies/](./case-studies/) | Production systems | Giphy CDN, OpenAI Postgres, … |
+| [networking/](./networking/) | Internet plumbing | DNS, CDN, … |
 
-One video at a time — say which folder + video next.
+One video / doc at a time — say which folder + topic next.

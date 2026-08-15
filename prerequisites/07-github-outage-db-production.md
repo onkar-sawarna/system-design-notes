@@ -10,13 +10,19 @@
 > **Anti-flapping** = wait before promoting again (stops total wipeout).  
 > GitHub fixed it by **rolling back** ProxySQL + app change.
 
-## What happened
+## What this is about
 
-1. They upgraded ProxySQL  
-2. Later, master DB crashed  
-3. New master also crashed  
-4. Manual promote also crashed  
-5. Fix: revert ProxySQL **and** the app change that needed it  
+GitHub’s MySQL fleet is too big for “apps connect to the master IP.” They put a **proxy** in front and an **orchestrator** that promotes a replica if the master dies. This video walks an outage: a ProxySQL upgrade plus a master crash caused **repeated promotions** that knocked over the next master too. The lesson is production DB ops: proxy, auto-failover, **anti-flapping**, and the courage to **roll back**.
+
+## What happened (story)
+
+1. They upgraded **ProxySQL**  
+2. Later, the **master** crashed  
+3. The newly promoted master **also** crashed  
+4. Even a **manual** promote crashed  
+5. Fix: revert ProxySQL **and** the app change that required the new proxy  
+
+Root shape: failover + extra load/config mismatch → death spiral.
 
 ## Two tools
 
@@ -24,25 +30,24 @@
 
 A middle layer between apps and MySQL.
 
-**Why:** manage connections, route queries, security, some caching.
+**Why:** pool connections, route reads/writes, hide topology, some query rules/caching.
 
 ```
 Apps  →  ProxySQL  →  MySQL master / replicas
 ```
 
+Apps don’t need to know who the current master is.
+
 ### Orchestrator
 
-Watches the MySQL cluster.  
-Master dies → automatically make a replica the new master (in seconds).
+Watches the MySQL cluster. Master dies → automatically make a replica the new master (seconds, not a human at 3am).
 
 ## Anti-flapping (very important)
 
-Without it: master dies → promote → that one dies under load → promote again → **all nodes die**.
+Without a cool-off: master dies → promote replica → that box dies under the same load → promote again → **you fail over until the cluster is empty**.
 
-**Cool-off:** after one promote, wait before the next.  
-You may be down for a bit, but you don’t burn the whole cluster.
+**Anti-flapping:** after one promote, **wait** before the next. You may stay down a bit longer, but you don’t burn every replica.
 
 ## Bottom line
 
-Production DBs need: **proxy + auto-failover + careful rollbacks**.  
-Replicas alone are not enough.
+Production DBs need **proxy + auto-failover + anti-flap + rollback practice**. Replicas alone are not an HA story.

@@ -8,10 +8,11 @@
 > **Async** = send and **move on** (Kafka / SQS / RabbitMQ). Decoupled, handles spikes — but eventual consistency + harder to debug.  
 > Need the answer **now**? Sync. Delay / long job / many listeners OK? Async.
 
-## Why this matters
+## What this is about
 
-Example: Reaction service must tell Notification service “someone liked your post.”  
-In a monolith = function call. In microservices = pick **sync or async**.
+In a monolith, “notify the user” is a function call. In microservices, Reaction service must tell Notification service “someone liked your post.” You pick **synchronous** (wait for HTTP/gRPC) or **asynchronous** (put a message on a broker). Wrong pick = either a slow, brittle checkout or a feed that never updates. This video is that choice.
+
+Related: [Redis Pub/Sub](../databases/08-redis-pubsub.md) is one async fan-out tool (not durable).
 
 ## Sync (wait for reply)
 
@@ -20,19 +21,16 @@ A → request → B
 A ← response ← B   (A waits)
 ```
 
-Usually: HTTP + REST / GraphQL / gRPC.
+Usually HTTP + REST / GraphQL / gRPC.
 
 | Good | Bad |
 |------|-----|
-| Simple to understand | Caller is blocked |
-| Real-time answer | Must size servers for peaks |
-| | Cascading failures if B is slow/down |
+| Easy to reason about | Caller is **blocked** |
+| Real-time answer | Must size B for **peaks** |
+| | If B is slow/down, A fails too (**cascade**) |
 | | Strong coupling (A needs B up) |
 
-**Use sync when:**
-- You **cannot continue** without the answer  
-- You need **real-time**  
-- Work is **quick** to compute  
+**Use sync when:** you **cannot continue** without the answer, you need **now**, and the work is **quick** (login, check balance, charge card).
 
 ## Async (don’t wait)
 
@@ -41,22 +39,17 @@ A → message → Broker → B
 A keeps working (no wait for B)
 ```
 
-Usually: message broker (RabbitMQ, SQS, Kafka, Kinesis…).
+Usually a message broker: RabbitMQ, SQS, Kafka, Kinesis.
 
 | Good | Bad |
 |------|-----|
-| A moves on immediately | Eventual consistency |
-| Handles spikes better | Broker can be a single point of failure |
-| Less need to pre-size for peaks | Harder to trace “who called whom” |
-| No LB hop to reach B | |
-| Better retries / failure control | |
+| A returns immediately | **Eventual** consistency (B lags) |
+| Absorbs spikes (queue grows) | Broker can be a **SPOF** if you don’t HA it |
+| Retries / DLQ are natural | Harder to **trace** a user action |
+| Many consumers can subscribe | Debugging “who processed this?” |
 | Truly decoupled | |
 
-**Use async when:**
-- A little **delay** is OK  
-- Job is **long-running**  
-- **Many services** should react to the same event  
-- Failure + **retry** is acceptable  
+**Use async when:** a little **delay** is OK, the job is **long** (video, report), **many** services should react, or failure + **retry** is the model (email, notifications).
 
 ## Quick pick
 
@@ -69,5 +62,4 @@ Usually: message broker (RabbitMQ, SQS, Kafka, Kinesis…).
 
 ## Bottom line
 
-Wrong choice ruins UX or scale.  
-**Need it now → sync. Can wait / fan-out / heavy work → async.**
+Need it **now** → sync. Can wait / fan-out / heavy work → async. The wrong one ruins UX **or** scale.

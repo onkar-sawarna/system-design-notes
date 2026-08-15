@@ -9,53 +9,49 @@
 > Index = small “lookup book”: **(column value → row id)** → few block reads, then fetch only matching rows.  
 > Win = **fewer disk I/Os**.
 
+## What this is about
+
+`SELECT * FROM users WHERE age = 23` without an index walks **every row**. The database still reads **whole pages** from disk (often 8 KB), not one byte. An **index** is a smaller structure that maps `age → row location` so you read a couple of index pages, then only the data pages that match. Same B+ tree idea as [video 5](./05-why-bplus-trees.md). On partitioned tables, see [local vs global indexes](../databases/03-local-vs-global-indexes.md).
+
 ## How disk reads work
 
-- Smallest I/O unit ≈ a **block** (often ~8KB; toy examples may use smaller)  
-- Need 1 byte → OS/DB still loads the **whole block**  
-- Rows live packed inside those blocks on disk  
+- Smallest I/O unit ≈ a **block/page**  
+- Need 1 byte → OS/DB still loads the **whole page**  
+- Rows are packed inside those pages  
 
 ## Without an index (slow)
 
-Query: `users WHERE age = 23`
+Must walk **every row** and filter → almost **every page** of the table.
 
-Must walk **every row** and filter → read almost **every block** of the table.
-
-Toy numbers from the video/essay:
-- 100 rows × 200B, ~3 rows per block → ~**34 block reads** for one filter query  
+Toy numbers from the video: 100 rows × 200B, ~3 rows per page → ~**34 page reads** for one filter.
 
 ## What an index is
 
-A separate, smaller structure: basically two columns:
+A separate, thinner structure:
 
 | Indexed value | Pointer |
 |---------------|---------|
-| age | row id / location |
+| age | row id / page location |
 
-Much thinner than full rows → fits in **far fewer blocks**.
+Much smaller than full rows → fits in **far fewer pages**.
 
-Same toy: index ~800B → ~**2 blocks**.  
-Find matching row ids from index → read **only** those data blocks → e.g. **2 + 2 = 4** block reads (~**8×** fewer I/Os in the example).
+Same toy: index ~800B → ~**2 pages**. Find matching ids → read **only** those data pages → e.g. **2 + 2 = 4** page reads (~**8×** fewer I/Os in the example).
 
 ```
 Query age=23
-  → read index blocks (small)
+  → read index pages (small)
   → get row ids
-  → read only those table blocks
+  → read only those table pages
 ```
-
-(Real engines use B+ trees for indexes — see video 5 — same idea: fewer page reads.)
 
 ## Why it’s faster (one line)
 
 **Less data to touch on disk** to answer the filter.
 
-## Tradeoff (keep in mind)
+## Tradeoff
 
-Indexes help **reads**.  
-Every **write** must update indexes too → extra work + disk. Don’t index everything blindly.
+Indexes help **reads**. Every **write** (insert/update/delete) must update indexes too → extra I/O and RAM. Don’t index every column “just in case.”
 
 ## Bottom line
 
-Index = phone book for a column.  
-Skip the whole-table read; jump to the rows you need.
+Index = phone book for a column. Skip the full-table read; jump to the rows you need.

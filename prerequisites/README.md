@@ -2,6 +2,8 @@
 
 Notes from [Arpit's System Design Masterclass — Pre-requisites](https://www.youtube.com/playlist?list=PLsdq-3Z1EPT36NJXTutvKcreetuHCr9a-).
 
+Each note: **Remember this** (summary) → **What this is about** (context) → detail.
+
 > Playlist has 22 entries; 1 is unavailable. Notes follow watchable order (21 videos).
 
 | # | Video | Notes |
