@@ -12,7 +12,9 @@ system-design-notes/
 ├── distributed/     ← failure detection, cluster plumbing
 ├── auth/            ← tokens, sessions, identity
 ├── case-studies/    ← real-world designs (CDN, Postgres, …)
-└── networking/      ← DNS, internet plumbing
+├── networking/      ← DNS, internet plumbing
+├── fundamentals/    ← language / OS basics (C I/O, …)
+└── ai/              ← RAG, LLM production patterns
 ```
 
 ## Folders
@@ -22,9 +24,11 @@ system-design-notes/
 | [prerequisites/](./prerequisites/) | [Pre-requisites playlist](https://www.youtube.com/playlist?list=PLsdq-3Z1EPT36NJXTutvKcreetuHCr9a-) | sync/async, indexes, sharding, … |
 | [concurrency/](./concurrency/) | [Concurrency in Depth](https://www.youtube.com/playlist?list=PLsdq-3Z1EPT3VjDhjMb5yBsgn0wn2-fjp) | mutex, blocking queues, … |
 | [databases/](./databases/) | DB datatypes & internals | datetime, CHAR/TEXT, indexes, Redis, DynamoDB, MySQL txn, … |
-| [distributed/](./distributed/) | Failure detection & coordination | heartbeats, Prometheus, … |
+| [distributed/](./distributed/) | Failure detection & coordination | heartbeats, Prometheus, consistent hashing, … |
 | [auth/](./auth/) | Tokens & identity | JWT, Gravatar, … |
 | [case-studies/](./case-studies/) | Production systems | Giphy CDN, OpenAI Postgres, … |
-| [networking/](./networking/) | Internet plumbing | DNS, CDN, … |
+| [networking/](./networking/) | Internet plumbing | DNS, CDN, S3 performance, … |
+| [fundamentals/](./fundamentals/) | Language / OS basics | C file I/O, … |
+| [ai/](./ai/) | LLM / RAG in production | RAG, BM25, HNSW, MinHash, … |
 
 One video / doc at a time — say which folder + topic next.
