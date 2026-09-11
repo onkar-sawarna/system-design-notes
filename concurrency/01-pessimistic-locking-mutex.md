@@ -8,9 +8,27 @@
 > **Pessimistic lock (mutex)** = only **one** thread enters the critical part at a time.  
 > Correct, but **slower**. Keep the locked part **tiny**.
 
+## The story
+
+Two people share one kitchen notepad for a grocery count.
+Both read “41 eggs,” both add one, both write “42.”
+One egg vanished from the tally — both thought they were being helpful.
+
+`count++` on a computer is the same: read, add, write as separate steps.
+Threads interleave; updates disappear.
+
+A mutex is the bathroom lock on that notepad.
+Only one person may enter the “update eggs” moment at a time.
+Everyone else waits in the hallway. The final number is correct —
+but if you lock the whole kitchen while you make toast, the line gets long.
+Pessimistic means: assume a clash *will* happen, so lock *before* you touch the shared thing.
+Keep the locked snippet tiny so the hallway doesn’t become a traffic jam.
+
 ## What this is about
 
-When two threads (or goroutines) update the **same variable**, the CPU does read → add 1 → write as **separate steps**. They can interleave and **lose an update**. A **mutex** (mutual exclusion lock) is the basic fix: only one thread may run that snippet at a time. **Pessimistic** means “assume a clash will happen, so lock **before** you touch the data” (vs optimistic: try, then retry if someone else wrote).
+When two threads (or goroutines) update the **same variable**, the CPU does read → add 1 → write as **separate steps**. They can interleave and **lose an update**.
+
+A **mutex** (mutual exclusion lock) is the basic fix: only one thread may run that snippet at a time. **Pessimistic** means “assume a clash will happen, so lock **before** you touch the data” (vs optimistic: try, then retry if someone else wrote).
 
 This is the foundation for later concurrency notes (blocking queues, etc.).
 
@@ -20,16 +38,27 @@ This is the foundation for later concurrency notes (blocking queues, etc.).
 You expect **1,000,000**. You often get less (e.g. 993k).
 
 ```
-Thread A reads 41
-Thread B reads 41
-A writes 42
-B writes 42     ← one increment vanished
+  Time →
+
+  Thread A:  read 41 ──────── add ── write 42
+  Thread B:       read 41 ──────── add ── write 42
+                       ▲                      ▲
+                       └── both saw 41        └── one increment vanished
+                                                  (count should be 43)
 ```
 
 ## Fix: pessimistic locking
 
 ```
-lock → count++ → unlock
+  lock  →  count++  →  unlock
+    │                      │
+    │   only ONE holder    │
+    │   others WAIT here   │
+```
+
+```
+  Thread A:  [LOCK] read 41 → write 42 [UNLOCK]
+  Thread B:           (waiting)…………… [LOCK] read 42 → write 43 [UNLOCK]
 ```
 
 Only one thread holds the lock. Others **wait**. After unlock, the next one enters.
@@ -46,6 +75,14 @@ Result: count is always **1,000,000**.
 |---|---|
 | Win | Correct shared updates |
 | Cost | Threads **queue** → less parallelism |
+
+```
+  BAD:  lock entire huge function
+        (even unrelated work waits)
+
+  GOOD: lock only the few lines that touch shared state
+        unlock BEFORE slow I/O / network
+```
 
 If you lock a **huge** function, even work that didn’t need the shared variable waits. That kills throughput.
 

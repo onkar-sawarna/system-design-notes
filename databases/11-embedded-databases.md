@@ -9,6 +9,16 @@
 > Use when data can stay **local** to that app/machine: phone, browser, local cache, high local write buffer.  
 > Famous: **SQLite**, **LevelDB**, **RocksDB**. Bigger DBs (Cassandra, etc.) often use RocksDB as their storage engine.
 
+## The story
+
+Imagine two ways to keep notes.
+
+**Server database** (MySQL/Postgres): a shared office filing room down the hall. Your app walks over the network, knocks on a port, and asks a separate process for files. Many coworkers can use the same room.
+
+**Embedded database**: a notebook in *your* backpack. The library lives inside your app process (often one file on local disk). No separate server to babysit. If your app dies, that instance’s door closes with it.
+
+Phones, browsers, local caches, and “buffer writes before shipping to the mothership” love this model. Rebuilding a solid local store yourself is hard — so we use **SQLite** (tiny SQL), **LevelDB** / **RocksDB** (fast local key-value). Cassandra and friends often hide RocksDB under the hood as their disk engine.
+
 ## What this is about
 
 Most of us know “servered” databases: you start MySQL/Postgres/Mongo, it listens on a port, API servers connect over the network.
@@ -26,6 +36,23 @@ They exist because reinventing a durable local KV / tiny SQL on disk is hard. Em
 | Scope | Shared by many services | Confined to that app/machine |
 | Example | Postgres on RDS | SQLite file next to Django |
 
+## Mental model
+
+```
+Server DB (separate roommate):
+
+  [ App process ]  ──network──►  [ MySQL process :3306 ]
+                                      └── disk
+
+Embedded DB (lives in your apartment):
+
+  [ Your app process ]
+     ├── your code
+     └── embedded DB library  ←──►  local file / disk
+           ↑
+      only this process talks here
+```
+
 ## Why use them?
 
 Typical need: store/retrieve data **on this machine only** — not a central remote DB.
@@ -35,6 +62,14 @@ Examples from the video:
 - High write ingest: accept writes **locally first**, another process drains to central store later  
 - Unit/integration tests: one file DB, delete file = clean slate (no spin-up of MySQL)  
 - Partitioned KV you build yourself: each node holds an embedded store for **its** keys → local reads, no remote hop  
+
+```
+Local write buffer pattern:
+
+  Client writes  →  App + embedded DB (fast, local)
+                         │
+                         └── async drain ──► central Postgres / Kafka
+```
 
 Rule: if it’s OK that the data is **bound to this process/server**, embedded beats hacking random files yourself.
 
@@ -48,17 +83,11 @@ Rule: if it’s OK that the data is **bound to this process/server**, embedded b
 | **IndexedDB** | In the **browser** — history, site storage (browser can’t talk to your remote MySQL) |
 | Berkeley DB (forks) | Embedded KV with locking / ACID / even replication options |
 
-## Mental model
-
 ```
-[ Profile service process ]
-   ├── your code
-   └── embedded DB (SQLite / RocksDB / …)  ← local disk or memory
-         ↑ only this process talks here
+Stacking: big DBs often embed a small one
 
-vs
-
-API servers  ──network──►  MySQL process :3306
+  Cassandra / MySQL / … 
+        └── RocksDB / InnoDB / …   ← storage engine (library-ish)
 ```
 
 ## Bottom line

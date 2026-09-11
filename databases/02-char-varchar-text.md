@@ -9,11 +9,31 @@
 > **TEXT** = “any length” (still has a DB cap, e.g. Postgres ~1GB) — good for long body/bio.  
 > Small TEXT can sit **in the row**; long values can go **off-page** (Postgres: **TOAST**). Check your DB docs.
 
+## The story
+
+Imagine packing for a trip with three bag rules.
+
+**CHAR(5)** is a rigid foam case with five slots. You pack “OM” and the airline still charges you for five slots filled with foam (spaces). Annoying, and equality checks get weird because of the padding.
+
+**VARCHAR(50)** is a soft bag with a zipper stop at 50. Name, email, username — you only pay for what you put in, but the bag refuses anything longer than the max.
+
+**TEXT** is a cargo crate for the novel-length bio or blog body. It still has a warehouse limit (your database’s max), but you don’t pretend a bio is “max 255 characters.” Short text often rides with the boarding pass (in the row); a huge blob may get checked to a side belt (off-page storage like Postgres TOAST).
+
+Day to day: skip CHAR, use VARCHAR for short fields with a real max, TEXT for long prose.
+
 ## What this is about
 
 When you create a table you must pick a type for strings: name, email, blog body. **CHAR**, **VARCHAR**, and **TEXT** all store characters but differ in **max length**, **padding**, **indexing/FK rules**, and whether huge values live **on the main row** or on a **side page**. Myths (“TEXT is always slow / always off-row”) are often wrong on modern Postgres/MySQL.
 
 ## The three types
+
+Picture three drawers for text:
+
+```
+CHAR(5)     | o | m |   |   |   |   ← always 5 slots; short values get space-padded
+VARCHAR(5)  | o | m |               ← only what you typed (up to max 5)
+TEXT        | …as long as you need… | ← huge body; DB still has a hard cap
+```
 
 | Type | Behavior | Typical use |
 |------|----------|-------------|
@@ -29,6 +49,12 @@ Limits are in **characters**, not bytes (Unicode can be multi-byte). Exact max `
 - No **storage** win — `"om"` in `CHAR(5)` still occupies 5 characters of space  
 - Padding with spaces causes weird equality / trim bugs  
 
+```
+CHAR(5) storing "om":
+
+  | o | m |   |   |   |   ← three trailing spaces you didn't ask for
+```
+
 → Prefer **VARCHAR** over **CHAR** almost always.
 
 ## Common myths (busted)
@@ -37,6 +63,11 @@ Limits are in **characters**, not bytes (Unicode can be multi-byte). Exact max `
 2. **“VARCHAR is always inline”** — false. Very long VARCHAR can be moved to **another page** + pointer (so main rows stay short).  
 
 Extra page reads = slightly slower **when you always fetch the big field**. That’s the tradeoff for packing more rows per page on normal queries.
+
+```
+Myth:  TEXT always off-row     Reality: short TEXT can live in the row
+Myth:  VARCHAR always in-row   Reality: huge VARCHAR can go off-page too
+```
 
 ## What is TOAST? (Postgres)
 
@@ -50,9 +81,18 @@ How Postgres handles **fat column values** so the main row stays short:
 4. Main row keeps only a **small pointer**
 
 ```
-main row:  id | name | [pointer]
-                         ↓
-              toast side table:  huge text…
+Main table page (keep rows short):
+
+  +------+--------+------------------+
+  | id   | name   | bio              |
+  | 42   | Ada    | [pointer →]      |
+  +------+--------+--------|---------+
+                           |
+                           v
+              TOAST side table (the huge text…)
+              +---------------------------+
+              | "Once upon a time…"       |
+              +---------------------------+
 ```
 
 | | |
@@ -73,6 +113,11 @@ MySQL has a similar off-page idea; **TOAST** is the Postgres name. Tunables deci
 **Use TEXT when:**
 - Content is large and flexible (blog, description)  
 - You don’t need FK on that column  
+
+```
+  email / username / title  →  VARCHAR(n)
+  blog body / long bio      →  TEXT
+```
 
 Habit: short strings → VARCHAR; big blobs of words → TEXT.
 

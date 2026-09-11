@@ -2,7 +2,7 @@
 
 Short notes from Arpit Bhayani (Asli Engineering) plus primary docs (Redis, AWS, MySQL, …).
 
-**How to read a note:** “Remember this” is the 10-second summary. **What this is about** explains the topic if you’re new to it. The rest is detail + examples. **Bottom line** is the takeaway.
+**How to read a note:** “Remember this” is the 10-second summary. **The story** is the plain-English walkthrough (analogy / everyday scenario). **What this is about** explains the topic in everyday English. Look for **ASCII diagrams** next to the hard ideas. **Bottom line** is the takeaway.
 
 ```
 system-design-notes/

@@ -9,9 +9,28 @@ Famous for: Dynamo paper, BitTorrent, Akamai caches, Cassandra / Redis Cluster�
 > Consistent hashing: put keys **and** nodes on a big fixed ring; key → **next node clockwise**.  
 > Scale up/down moves only ~**k/n** keys (k = keys, n = nodes) — not the whole dataset.
 
+## The story
+
+You’re running a delivery city with warehouses and packages.
+The lazy rule is: number the warehouses 0…N−1, hash the package address, take modulo N,
+and send it there. It works — until you open a new warehouse. N changes, the modulo changes,
+and suddenly almost every package “belongs” somewhere else. The whole city has to reshuffle boxes.
+That’s what `hash(key) % N` does when you add a node.
+
+Consistent hashing is a roundabout instead. Paint a huge fixed circle of address slots
+(independent of how many warehouses you have). Place each warehouse at a point on that circle.
+A package’s hash also lands on the circle — you deliver to the **next warehouse clockwise**.
+
+Open a new warehouse between two others and only the short arc of packages that used to pass
+that spot change owners. Close one and only *its* packages move to the next neighbor clockwise.
+Everyone else stays put. Same idea for caches, shards, and peer-to-peer rings:
+scale without rewriting the whole map of the city.
+
 ## What this is about
 
-You have a **distributed store** (files, cache objects, shards). You need a rule: *which node owns this key?*  
+You have a **distributed store** (files, cache objects, shards). You need a rule: *which node owns this key?*
+
+Everyday picture: a roundabout (traffic circle). Each warehouse sits at a spot on the circle. A package’s address also lands somewhere on the circle — you deliver it to the **next warehouse clockwise**. Add a new warehouse and only packages on that short arc change owners — not every package in the city.
 
 The obvious rule is `hash(key) % number_of_nodes`. It works until you add or remove a node — then `N` changes, the modulo changes, and **most keys map to a different node**. You must migrate almost everything. That is too expensive for live systems.
 
@@ -23,6 +42,13 @@ Example: 5 storage nodes, `hash = sum(bytes) % 5`.
 
 ```
 upload(path) → index = hash(path) % 5 → storage_nodes[index]
+```
+
+```
+  5 nodes:  key → %5 → node
+  add 2 nodes → now %7 → SAME key, DIFFERENT node
+
+  Almost every key must move 🚚🚚🚚
 ```
 
 Scale to 7 nodes → must use `% 7`. Same files now map to **different** nodes. In the essay’s example, **all 5 files** had to move.
@@ -40,11 +66,22 @@ Scale to 7 nodes → must use `% 7`. Same files now map to **different** nodes. 
 4. **Association:** key goes to the node whose slot is the first one **≥** key’s slot (wrap around to the start if needed).
 
 ```
-Hash ring (circle):
+              Hash ring (circle)
 
-     A ----→ B ----→ C ----→ D ----→ A
-              ↑
-         key lands here → owned by next node clockwise (C)
+                    A
+                   / \
+                  /   \
+                 D     B
+                  \   /
+                   \ /
+                    C
+                     ↑
+              key lands here
+                     │
+                     └──► owned by next node
+                          clockwise (say → D)
+
+  Walk clockwise from key until you hit a node.
 ```
 
 Hash function example (SHA-256, then mod fixed slots — **not** mod node count):
@@ -61,12 +98,27 @@ def hash_fn(key: str, total_slots: int) -> int:
 - Only keys in the arc **B → K** move: they used to go to E, now go to K.  
 - Everything else stays put.
 
+```
+  BEFORE:  B --------→ E
+           keys here go to E
+
+  AFTER:   B ---→ K ---→ E
+           only this arc    rest unchanged
+           moves B→K→ from E to K
+```
+
 Migrate data for that arc from E → K, then register K.
 
 ## Scale down (remove node K)
 
 - Keys that pointed at K move to K’s **clockwise neighbor** (E).  
 - Only K’s keys move. Rest untouched.
+
+```
+  Remove K:  B ---→ K ---→ E
+                    │
+                    └── keys of K → E only
+```
 
 ## Efficient lookup (arrays + binary search)
 
@@ -76,6 +128,14 @@ Don’t allocate an array of size `2^128`. Keep two parallel sorted arrays:
 |-------|--------|
 | `keys[]` | Node positions on the ring (sorted) |
 | `nodes[]` | Matching `StorageNode` objects |
+
+```
+  keys[]  (sorted positions):  [10, 40, 70, 95]
+  nodes[]:                     [ A,  B,  C,  D ]
+
+  lookup hash=55 → bisect → first ≥ 55 → 70 → node C
+  lookup hash=99 → past end → wrap → node A
+```
 
 - **Assign key:** `bisect_right` into `keys` → first position ≥ hash; if past the end, wrap to index `0`. **O(log n)**.  
 - **Add node:** hash host → `bisect` insert into both arrays; migrate the affected arc.  
