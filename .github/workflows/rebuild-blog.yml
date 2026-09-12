@@ -1,0 +1,30 @@
+# When a note lands on main, ask Vercel to rebuild onkarsawarna.dev
+# so /study picks up the new GitHub tree.
+#
+# One-time setup:
+# 1. Vercel → blog project → Settings → Git → Deploy Hooks
+# 2. Create a hook for the production branch, name it study-notes
+# 3. GitHub → this repo → Settings → Secrets → Actions
+# 4. Add VERCEL_BLOG_DEPLOY_HOOK = that hook URL
+name: Rebuild the blog Study list
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.md'
+  workflow_dispatch:
+
+jobs:
+  rebuild-blog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Vercel deploy hook
+        env:
+          HOOK: ${{ secrets.VERCEL_BLOG_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "Set VERCEL_BLOG_DEPLOY_HOOK on this repo. No deploy was sent."
+            exit 1
+          fi
+          curl -fsS -X POST "$HOOK"
