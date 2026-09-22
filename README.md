@@ -14,7 +14,8 @@ system-design-notes/
 ├── case-studies/    ← real-world designs (CDN, Postgres, …)
 ├── networking/      ← DNS, internet plumbing
 ├── fundamentals/    ← language / OS basics (C I/O, …)
-└── ai/              ← RAG, LLM production patterns
+├── ai/              ← RAG, LLM production patterns
+└── prototypes/      ← runnable implementations of the designs
 ```
 
 ## Folders
@@ -30,5 +31,6 @@ system-design-notes/
 | [networking/](./networking/) | Internet plumbing | DNS, CDN, S3 performance, … |
 | [fundamentals/](./fundamentals/) | Language / OS basics | C file I/O, … |
 | [ai/](./ai/) | LLM / RAG in production | RAG, BM25, HNSW, MinHash, … |
+| [prototypes/](./prototypes/) | Running code for the notes | connection pool, … |
 
 One video / doc at a time — say which folder + topic next.

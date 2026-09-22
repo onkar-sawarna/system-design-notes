@@ -110,6 +110,10 @@ Worker pools (fixed N workers, shared task channel), HTTP request queues, log bu
 - Poison pill must reach **every** consumer, or just `close` the channel  
 - Watch queue **depth** in prod — growing = consumers can’t keep up  
 
+## Prototype
+
+[Connection pool](../prototypes/01-connection-pool/) — idle connections sit in a bounded blocking queue; `get` is `take`, `put` returns one. `cd prototypes/01-connection-pool && go run .`
+
 ## Bottom line
 
 Mutex = “one at a time.” Blocking queue = “hand work through this buffer; pause whoever is too fast.”
