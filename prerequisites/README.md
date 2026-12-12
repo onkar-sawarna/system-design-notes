@@ -27,5 +27,5 @@ Each note: **Remember this** (summary) → **What this is about** (context) → 
 | 17 | [How indexes make reads faster](https://www.youtube.com/watch?v=3G293is403I) | [17](./17-indexes-faster-reads.md) |
 | 18 | [Handling timeouts in microservices](https://www.youtube.com/watch?v=Hxja4crycBg) | pending |
 | 19 | [Read Uncommitted Isolation Level](https://www.youtube.com/watch?v=AiPGbVjl3JY) | pending |
-| 20 | [Proxy, Forward Proxy, Reverse Proxy](https://www.youtube.com/watch?v=HrG0MHkSsCA) | pending |
-| 21 | [What happens when you type a URL?](https://www.youtube.com/watch?v=4lb3dAtKcJo) | pending |
+| 20 | [Proxy, Forward Proxy, Reverse Proxy](https://www.youtube.com/watch?v=HrG0MHkSsCA) | [20](./20-proxy-forward-reverse.md) |
+| 21 | [What happens when you type a URL?](https://www.youtube.com/watch?v=4lb3dAtKcJo) | [21](./21-what-happens-when-you-type-a-url.md) |
