@@ -10,6 +10,6 @@ Code for a design. One folder per ask.
 
 | # | Ask | Run |
 |---|-----|-----|
-| 1 | [Simple connection pool using a bounded blocking queue](./01-connection-pool/) | `cd 01-connection-pool && go run .` |
+| 1 | [Connection pool of real SQLite connections](./01-connection-pool/) | `cd 01-connection-pool && go run .` |
 
 [Blocking queues](../concurrency/02-blocking-queues.md)

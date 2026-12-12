@@ -31,6 +31,6 @@ system-design-notes/
 | [networking/](./networking/) | Internet plumbing | DNS, CDN, S3 performance, … |
 | [fundamentals/](./fundamentals/) | Language / OS basics | C file I/O, … |
 | [ai/](./ai/) | LLM / RAG in production | RAG, BM25, HNSW, MinHash, … |
-| [prototypes/](./prototypes/) | Running code for the notes | connection pool, … |
+| [prototypes/](./prototypes/) | Running code for the notes | sqlite connection pool, … |
 
 One video / doc at a time — say which folder + topic next.

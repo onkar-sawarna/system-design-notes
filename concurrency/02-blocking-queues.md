@@ -112,7 +112,7 @@ Worker pools (fixed N workers, shared task channel), HTTP request queues, log bu
 
 ## Prototype
 
-[Connection pool](../prototypes/01-connection-pool/) — idle connections sit in a bounded blocking queue; `get` waits when none are free, `put` hands one back. `cd prototypes/01-connection-pool && go run .`
+[Connection pool](../prototypes/01-connection-pool/) — three SQLite connections sit in a bounded pool; `get` waits when none are free, `put` hands one back. `cd prototypes/01-connection-pool && go run .`
 
 ## Bottom line
 
